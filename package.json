@@ -17,9 +17,9 @@
     "affected": "nx affected -t typecheck lint test build"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
-    "@commitlint/config-nx-scopes": "^21.2.3",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/config-nx-scopes": "^21.3.0",
     "@nx/js": "24.0.4",
     "husky": "^9.1.7",
     "nx": "24.0.4"

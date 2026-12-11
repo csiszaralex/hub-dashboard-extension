@@ -66,13 +66,42 @@ export interface CategorizedEvents {
   futureEvents: CalendarEvent[];
 }
 
+export interface CategorizeOptions {
+  /** Keep only the earliest instance of each recurring series. Off when omitted. */
+  collapseRecurring?: boolean;
+}
+
+/**
+ * A filter that lets through the first instance of each recurring series it
+ * sees and every event that belongs to no series. Called in display order, so
+ * a running instance claims its series before tomorrow's can.
+ */
+const firstOfEachSeries = () => {
+  const seen = new Set<string>();
+  return (event: CalendarEvent): boolean => {
+    const series = event.recurringEventId;
+    if (!series) return true;
+    if (seen.has(series)) return false;
+    seen.add(series);
+    return true;
+  };
+};
+
 /**
  * Splits the calendar feed into the buckets the widget renders.
  *
  * All-day events are compared as plain `YYYY-MM-DD` strings because Google
  * reports them without a time zone, and `end.date` is exclusive.
+ *
+ * The feed is asked for with `singleEvents=true`, so a daily event arrives once
+ * per day; with `collapseRecurring` a series is shown once, and the slots it
+ * would have filled go to other events.
  */
-export const categorizeEvents = (events: CalendarEvent[], now: Date): CategorizedEvents => {
+export const categorizeEvents = (
+  events: CalendarEvent[],
+  now: Date,
+  { collapseRecurring = false }: CategorizeOptions = {},
+): CategorizedEvents => {
   const todayStr = format(now, 'yyyy-MM-dd');
 
   const allDayEvents: CalendarEvent[] = [];
@@ -103,6 +132,18 @@ export const categorizeEvents = (events: CalendarEvent[], now: Date): Categorize
   upcoming.sort(
     (a, b) => parseISO(a.start.dateTime!).getTime() - parseISO(b.start.dateTime!).getTime(),
   );
+
+  if (collapseRecurring) {
+    const timedFilter = firstOfEachSeries();
+    const shownCurrent = currentEvents.filter(timedFilter);
+    const shownUpcoming = upcoming.filter(timedFilter);
+    return {
+      allDayEvents: allDayEvents.filter(firstOfEachSeries()),
+      currentEvents: shownCurrent,
+      nextEvent: shownUpcoming[0] ?? null,
+      futureEvents: shownUpcoming.slice(1, 1 + FUTURE_EVENT_LIMIT),
+    };
+  }
 
   return {
     allDayEvents,

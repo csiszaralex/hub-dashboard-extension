@@ -15,6 +15,7 @@ const baseSettings: HubSettings = {
   locationLat: null,
   locationLon: null,
   selectedCalendars: ['primary'],
+  collapseRecurring: true,
   countdownTarget: null,
   language: 'en',
   hiddenWidgets: [],
@@ -538,6 +539,19 @@ describe('PopupForm — calendars', () => {
         'team@group.calendar.google.com',
       ]),
     );
+  });
+
+  it('offers the repeating-events switch while signed out, on by default, and writes it', async () => {
+    await renderWithStorage();
+
+    const toggle = (await screen.findByRole('checkbox', {
+      name: 'Show repeating events once',
+    })) as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+
+    fireEvent.click(toggle);
+
+    await waitFor(() => expect(stub.readSync('collapseRecurring')).toBe(false));
   });
 });
 

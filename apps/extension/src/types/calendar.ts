@@ -28,4 +28,6 @@ export interface CalendarEvent {
   end: { dateTime?: string; date?: string };
   location?: string;
   calendarColor?: string;
+  /** The series an instance belongs to; Google sets it on every instance of a recurring event. */
+  recurringEventId?: string;
 }

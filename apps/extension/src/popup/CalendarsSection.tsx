@@ -33,6 +33,7 @@ export function CalendarsSection({ settings }: { settings: HubSettings }) {
   const { save } = useSave();
   const [list, setList] = useState<ListState>({ kind: 'loading' });
   const [selected, setSelected] = useState<string[]>(settings.selectedCalendars);
+  const [collapseRecurring, setCollapseRecurring] = useState(settings.collapseRecurring);
   /** Only the latest request commits: the mount load and a sign-in can overlap. */
   const request = useRef(0);
 
@@ -119,6 +120,22 @@ export function CalendarsSection({ settings }: { settings: HubSettings }) {
           ))}
         </div>
       )}
+      {/* Shown in every list state: it is about how the widget lists events, not which calendars. */}
+      <label className='flex items-center gap-2.5 cursor-pointer hover:bg-white/5 px-2 py-1.5 rounded-md transition-colors min-w-0'>
+        <input
+          type='checkbox'
+          checked={collapseRecurring}
+          onChange={(event) => {
+            const next = event.target.checked;
+            setCollapseRecurring(next);
+            void save({ collapseRecurring: next });
+          }}
+          className={checkboxCls}
+        />
+        <span className='text-sm text-white/90 select-none min-w-0 flex-1'>
+          {t('popup.collapseRecurring')}
+        </span>
+      </label>
     </div>
   );
 }

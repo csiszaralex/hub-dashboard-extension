@@ -23,6 +23,8 @@ export interface HubSettings {
   locationLat: number | null;
   locationLon: number | null;
   selectedCalendars: string[];
+  /** Show only the earliest instance of a recurring event, not one row per day. */
+  collapseRecurring: boolean;
   countdownTarget: string | null;
   language: string;
   hiddenWidgets: WidgetId[];
@@ -55,6 +57,7 @@ export const DEFAULT_SETTINGS: HubSettings = {
   locationLat: null,
   locationLon: null,
   selectedCalendars: ['primary'],
+  collapseRecurring: true,
   countdownTarget: null,
   language: '',
   hiddenWidgets: [],
@@ -129,6 +132,9 @@ const DECODERS: { [K in SettingKey]: Decoder<K> } = {
     Array.isArray(value) && value.every((id): id is string => typeof id === 'string')
       ? value
       : undefined,
+
+  // A switch; anything but a boolean is corruption.
+  collapseRecurring: (value) => (typeof value === 'boolean' ? value : undefined),
 
   locationLat: asNullableNumber,
   locationLon: asNullableNumber,

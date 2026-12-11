@@ -57,6 +57,7 @@ const CASES: {
     ],
     invalid: ['primary', [1, 2], ['primary', null], null],
   },
+  collapseRecurring: { valid: [[true, true], [false, false]], invalid: ['true', 1, null] },
   countdownTarget: { valid: [['2027-01-01', '2027-01-01'], [null, null]], invalid: [20270101] },
   hiddenWidgets: {
     valid: [

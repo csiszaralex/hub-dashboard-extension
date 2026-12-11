@@ -97,6 +97,67 @@ describe('categorizeEvents', () => {
   });
 });
 
+describe('categorizeEvents with collapseRecurring', () => {
+  /** One instance of a recurring series, as Google sends it with `singleEvents=true`. */
+  const instance = (series: string, day: number, hour: number): CalendarEvent => ({
+    ...timed(
+      `${series}_${day}`,
+      `2026-07-${day}T${String(hour).padStart(2, '0')}:00:00`,
+      `2026-07-${day}T${String(hour).padStart(2, '0')}:30:00`,
+    ),
+    recurringEventId: series,
+  });
+  const ids = (events: CalendarEvent[]) => events.map((e) => e.id);
+  const daily = [29, 30, 31].map((day) => instance('s1', day, 11)).concat({
+    ...timed('s1_32', '2026-08-01T11:00:00', '2026-08-01T11:30:00'),
+    recurringEventId: 's1',
+  });
+
+  it('shows a daily series once instead of on four days', () => {
+    const { nextEvent, futureEvents } = categorizeEvents(daily, NOW, { collapseRecurring: true });
+
+    expect(nextEvent?.id).toBe('s1_29');
+    expect(futureEvents).toEqual([]);
+  });
+
+  it('hides the next instance while one is in progress', () => {
+    const running = {
+      ...timed('s1_29', '2026-07-29T09:30:00', '2026-07-29T10:30:00'),
+      recurringEventId: 's1',
+    };
+
+    const { currentEvents, nextEvent } = categorizeEvents([running, instance('s1', 30, 9)], NOW, {
+      collapseRecurring: true,
+    });
+
+    expect(ids(currentEvents)).toEqual(['s1_29']);
+    expect(nextEvent).toBeNull();
+  });
+
+  it('keeps each series once and leaves one-off events alone', () => {
+    const events = [
+      instance('s1', 29, 11),
+      timed('once', '2026-07-29T15:00:00', '2026-07-29T16:00:00'),
+      instance('s2', 30, 11),
+      instance('s1', 30, 12),
+      instance('s2', 31, 11),
+      timed('once2', '2026-08-01T09:00:00', '2026-08-01T10:00:00'),
+    ];
+
+    const { nextEvent, futureEvents } = categorizeEvents(events, NOW, { collapseRecurring: true });
+
+    expect(nextEvent?.id).toBe('s1_29');
+    expect(ids(futureEvents)).toEqual(['once', 's2_30', 'once2']);
+  });
+
+  it('lists every instance when the setting is off', () => {
+    const { nextEvent, futureEvents } = categorizeEvents(daily, NOW, { collapseRecurring: false });
+
+    expect(nextEvent?.id).toBe('s1_29');
+    expect(ids(futureEvents)).toEqual(['s1_30', 's1_31', 's1_32']);
+  });
+});
+
 const withConference = (entryPoints: unknown[]): CalendarEvent => ({
   id: 'call',
   summary: 'call',

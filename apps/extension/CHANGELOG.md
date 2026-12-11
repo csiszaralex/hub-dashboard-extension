@@ -1,3 +1,9 @@
+## 2.17.0 (2026-12-11)
+
+### 🚀 Features
+
+- **extension:** open the settings in a dialog on the page ([4af2877](https://github.com/csiszaralex/hub-dashboard-extension/commit/4af2877))
+
 ## 2.16.0 (2026-12-11)
 
 ### 🚀 Features

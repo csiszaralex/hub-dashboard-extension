@@ -97,6 +97,7 @@
     "googleLogin": "Google Login / Refresh",
     "loadingCalendars": "Loading calendars...",
     "calendarsSignedOut": "Sign in with Google to choose which calendars to show.",
+    "collapseRecurring": "Show repeating events once",
     "signInFailed": "Google sign-in did not complete.",
     "saved": "✓ Saved",
     "saveFailed": "Not saved: {{message}}",

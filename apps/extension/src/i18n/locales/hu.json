@@ -97,6 +97,7 @@
     "googleLogin": "Google-bejelentkezés / frissítés",
     "loadingCalendars": "Naptárak betöltése folyamatban...",
     "calendarsSignedOut": "Jelentkezz be a Google-fiókoddal, hogy kiválaszthasd a megjelenő naptárakat.",
+    "collapseRecurring": "Ismétlődő eseményt csak egyszer mutasson",
     "signInFailed": "A Google-bejelentkezés nem fejeződött be.",
     "saved": "✓ Mentve",
     "saveFailed": "Nem sikerült menteni: {{message}}",

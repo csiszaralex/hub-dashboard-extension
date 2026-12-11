@@ -12,6 +12,7 @@ const configured: HubSettings = {
   locationLat: 46.25,
   locationLon: 20.15,
   selectedCalendars: ['primary', 'work@example.com'],
+  collapseRecurring: false,
   countdownTarget: '2027-01-01',
   language: 'hu',
   hiddenWidgets: ['note'],

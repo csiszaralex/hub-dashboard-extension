@@ -134,8 +134,8 @@ export const CalendarWidget = () => {
   const { t } = useTranslation();
 
   const { currentEvents, nextEvent, allDayEvents, futureEvents } = useMemo(
-    () => categorizeEvents(events, new Date()),
-    [events],
+    () => categorizeEvents(events, new Date(), { collapseRecurring: settings.collapseRecurring }),
+    [events, settings.collapseRecurring],
   );
 
   if (!settingsLoaded || status === 'loading') return null;

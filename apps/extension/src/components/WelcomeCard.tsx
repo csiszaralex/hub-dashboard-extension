@@ -6,6 +6,8 @@ const POINTS = ['welcome.settings', 'welcome.toggle', 'welcome.connect'] as cons
 
 interface Props {
   onClose: () => void;
+  /** Opens the settings dialog on the page (`App`'s `SettingsModal`). */
+  onOpenSettings: () => void;
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * of over it, so it neither moves focus nor traps it, and `aria-modal` would
  * tell a screen reader the rest of the page is out of reach when it is not.
  */
-export const WelcomeCard = ({ onClose }: Props) => {
+export const WelcomeCard = ({ onClose, onOpenSettings }: Props) => {
   const { t } = useTranslation();
   const titleId = useId();
   const cardRef = useRef<HTMLElement>(null);
@@ -70,7 +72,7 @@ export const WelcomeCard = ({ onClose }: Props) => {
       </ul>
       <button
         type='button'
-        onClick={() => void chrome.runtime.openOptionsPage()}
+        onClick={onOpenSettings}
         className='self-start cursor-pointer text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-colors'
       >
         {t('welcome.openSettings')}

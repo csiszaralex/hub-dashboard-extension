@@ -1,5 +1,5 @@
 import { RefreshCw, Settings } from 'lucide-react';
-import type { MouseEvent, ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackgroundInfo } from './components/BackgroundInfo';
 import { CalendarWidget } from './components/CalendarWidget';
@@ -10,6 +10,7 @@ import { MemosWidget } from './components/MemosWidget';
 import { PomodoroWidget } from './components/PomodoroWidget';
 import { QuickNote } from './components/QuickNote';
 import { QuoteWidget } from './components/QuoteWidget';
+import { SettingsModal } from './components/SettingsModal';
 import { WeatherWidget } from './components/WeatherWidget';
 import { WelcomeCard } from './components/WelcomeCard';
 import { WhatsNewModal } from './components/WhatsNewModal';
@@ -60,6 +61,7 @@ function App() {
   const showWidget = (id: WidgetId) => isWidgetVisible(settings.hiddenWidgets, id);
   const { bgData, imageSrc, refreshBackground, loading: bgLoading } = useBackground();
   const { uiVisible, toggle } = useUiVisibility();
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { announcement, currentVersion, lastSeenVersion, dismiss } = useWhatsNew();
   const showsReleaseNotes = announcement === 'releaseNotes';
   const { quote, refresh: refreshQuote, loading: quoteLoading } = useQuote();
@@ -181,7 +183,7 @@ function App() {
               </ErrorBoundary>
             ) : announcement === 'welcome' ? (
               <ErrorBoundary name='WelcomeCard' onError={dismiss}>
-                <WelcomeCard onClose={dismiss} />
+                <WelcomeCard onClose={dismiss} onOpenSettings={() => setSettingsOpen(true)} />
               </ErrorBoundary>
             ) : (
               <>
@@ -297,11 +299,13 @@ function App() {
             {/*
               The settings live behind the toolbar action, which Chrome keeps in
               the extensions menu until the user pins it, so the page offers its
-              own way in. `options_ui` in the manifest opens the same page in a tab.
+              own way in: the same page, framed in a dialog over this one rather
+              than opened in a tab. `options_ui` in the manifest still serves the
+              entry in chrome://extensions.
             */}
             <button
               type='button'
-              onClick={() => void chrome.runtime.openOptionsPage()}
+              onClick={() => setSettingsOpen(true)}
               className='p-2 rounded-full bg-black/20 hover:bg-white/20 backdrop-blur-sm transition-all group'
               title={t('app.openSettings')}
               aria-label={t('app.openSettings')}
@@ -337,6 +341,8 @@ function App() {
           </Cell>
         </div>
       </div>
+      {/* Outside the layer above, which is `inert` while the UI is hidden. */}
+      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
     </main>
   );
 }

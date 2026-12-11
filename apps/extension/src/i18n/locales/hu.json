@@ -164,6 +164,7 @@
   "app": {
     "newBackground": "Új háttérkép kérése",
     "openSettings": "Beállítások",
+    "closeSettings": "Beállítások bezárása",
     "toggleHint": "A . elrejti, az Esc visszahozza"
   },
   "whatsNew": {

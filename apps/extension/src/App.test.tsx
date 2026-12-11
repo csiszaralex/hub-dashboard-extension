@@ -72,7 +72,7 @@ describe('App — quote attribution', () => {
 });
 
 describe('App — settings entry point', () => {
-  it('opens the settings from the page', async () => {
+  it('opens the settings in a dialog on the page, not in a new tab', async () => {
     const chromeStub = installChromeStub();
     serveQuote(QUOTE_WITHOUT_SOURCE);
     await import('./i18n/i18n');
@@ -81,7 +81,11 @@ describe('App — settings entry point', () => {
     render(<App />);
     fireEvent.click(await waitFor(() => screen.getByRole('button', { name: 'Settings' })));
 
-    expect(chromeStub.optionsPageOpens()).toBe(1);
+    expect(screen.getByRole('dialog', { name: 'Settings' }).querySelector('iframe')).not.toBeNull();
+    expect(chromeStub.optionsPageOpens()).toBe(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close settings' }));
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull();
   });
 });
 
@@ -106,12 +110,23 @@ describe('App — first run', () => {
     await waitFor(() => expect(screen.getByText(/Be one\./)).not.toBeNull());
   });
 
-  it("opens the settings from the welcome's button", async () => {
+  it("opens the settings on the page from the welcome's button, not in a new tab", async () => {
     const { chromeStub } = await renderFirstRun();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
 
-    expect(chromeStub.optionsPageOpens()).toBe(1);
+    expect(screen.getByRole('dialog', { name: 'Settings' }).querySelector('iframe')).not.toBeNull();
+    expect(chromeStub.optionsPageOpens()).toBe(0);
+  });
+
+  it('keeps the welcome when Escape closes the settings opened from it', async () => {
+    await renderFirstRun();
+    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
+
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Settings' }), { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Welcome to Hub' })).not.toBeNull();
   });
 
   it('closes the welcome with its button', async () => {

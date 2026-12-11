@@ -1,3 +1,9 @@
+## 2.16.0 (2026-12-11)
+
+### 🚀 Features
+
+- **extension:** show a recurring calendar series once ([40b17dc](https://github.com/csiszaralex/hub-dashboard-extension/commit/40b17dc))
+
 ## 2.15.0 (2026-11-26)
 
 ### 🚀 Features
